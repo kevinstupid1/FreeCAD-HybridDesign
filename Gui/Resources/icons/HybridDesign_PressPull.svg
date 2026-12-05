@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- solid block -->
+  <path d="M8 34 L30 24 L56 32 L34 43 Z" fill="#8ab4f8" stroke="#1a3d6e" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M8 34 L8 52 L34 62 L34 43 Z" fill="#4a7cc4" stroke="#1a3d6e" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M34 43 L34 62 L56 51 L56 32 Z" fill="#2f5b9c" stroke="#1a3d6e" stroke-width="2" stroke-linejoin="round"/>
+  <!-- selected (moved) face -->
+  <path d="M16 33 L30 27 L46 32 L33 38 Z" fill="#ffcc33" stroke="#9a6b00" stroke-width="2" stroke-linejoin="round"/>
+  <!-- pull arrow -->
+  <path d="M31 32 L31 10" stroke="#e8590c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M23 15 L31 4 L39 15 Z" fill="#e8590c" stroke="#a33a00" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
