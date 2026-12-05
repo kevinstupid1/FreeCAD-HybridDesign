@@ -27,10 +27,9 @@ def _top_face_name(shape):
 class TestPressPull(unittest.TestCase):
     def setUp(self):
         self.doc = FreeCAD.newDocument("HybridPressPull")
-        self.box = self.doc.addObject("Part::Box", "Box")
-        self.box.Length = self.box.Width = self.box.Height = 10
         self.body = self.doc.addObject("PartDesign::Body", "Body")
-        self.body.BaseFeature = self.box
+        self.box = self.body.newObject("PartDesign::AdditiveBox", "Box")
+        self.box.Length = self.box.Width = self.box.Height = 10
         self.doc.recompute()
 
     def tearDown(self):
@@ -46,15 +45,15 @@ class TestPressPull(unittest.TestCase):
         return pp
 
     def test_pull_box_offset(self):
-        pp = self._press_pull(self.body.BaseFeature, 5)
+        pp = self._press_pull(self.box, 5)
         self.assertAlmostEqual(pp.Shape.Volume, 1500, delta=TOL * 1500)
 
     def test_push_box_offset(self):
-        pp = self._press_pull(self.body.BaseFeature, -3)
+        pp = self._press_pull(self.box, -3)
         self.assertAlmostEqual(pp.Shape.Volume, 700, delta=TOL * 700)
 
     def test_pull_box_extrude(self):
-        pp = self._press_pull(self.body.BaseFeature, 5, "Extrude")
+        pp = self._press_pull(self.box, 5, "Extrude")
         self.assertAlmostEqual(pp.Shape.Volume, 1500, delta=TOL * 1500)
         # Refine is on by default: still a simple box, 6 faces
         self.assertEqual(len(pp.Shape.Faces), 6)
@@ -86,11 +85,27 @@ class TestPressPull(unittest.TestCase):
 
     def test_parametric_update(self):
         # Changing an earlier feature re-runs Press Pull (it lives in the history)
-        pp = self._press_pull(self.body.BaseFeature, 5)
+        pp = self._press_pull(self.box, 5)
         self.box.Height = 20
         self.doc.recompute()
         self.assertTrue(pp.isValid(), pp.getStatusString())
         self.assertAlmostEqual(pp.Shape.Volume, 2500, delta=TOL * 2500)
+
+    def test_save_reload(self):
+        import os
+        import tempfile
+
+        pp = self._press_pull(self.box, 5)
+        path = os.path.join(tempfile.mkdtemp(), "pp.FCStd")
+        self.doc.saveAs(path)
+        FreeCAD.closeDocument(self.doc.Name)
+        self.doc = FreeCAD.openDocument(path)
+        pp = self.doc.getObject("PressPull")
+        self.assertEqual(pp.TypeId, "HybridDesign::FeaturePressPull")
+        self.doc.getObject("Box").Height = 12
+        self.doc.recompute()
+        self.assertTrue(pp.isValid(), pp.getStatusString())
+        self.assertAlmostEqual(pp.Shape.Volume, 1700, delta=TOL * 1700)
 
     def test_no_faces_passthrough(self):
         pp = self.body.newObject("HybridDesign::FeaturePressPull", "PressPull")
